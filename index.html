@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thermodynamics Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        .calculator-container {
+            transition: all 0.5s ease-in-out;
+        }
+        .calc-button {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .calc-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+        .calc-button:active {
+            transform: scale(0.98);
+        }
+        .tab-button {
+            position: relative;
+            transition: all 0.3s ease;
+            color: #94a3b8;
+        }
+        .tab-button.active {
+            color: #ec4899;
+            transform: scale(1.05);
+        }
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -2px;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 2px;
+            background-color: #ec4899;
+            border-radius: 1px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from {
+                width: 0;
+            }
+            to {
+                width: 80%;
+            }
+        }
+        .form-content {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            opacity: 0;
+            transform: translateY(20px);
+            display: none;
+        }
+        .form-content.active {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+       
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-2xl mx-auto p-8 bg-slate-800 rounded-3xl shadow-2xl calculator-container">
+        <h1 class="text-4xl font-bold text-center mb-6 text-fuchsia-400">Thermodynamics Calculators</h1>
+
+        <div class="flex flex-wrap justify-center mb-8 border-b border-slate-700">
+            <button class="tab-button active flex-1 text-center py-4 text-sm sm:text-base font-semibold" data-tab="temp">Temperature Converter</button>
+            <button class="tab-button flex-1 text-center py-4 text-sm sm:text-base font-semibold" data-tab="heat">Heat Transfer</button>
+            <button class="tab-button flex-1 text-center py-4 text-sm sm:text-base font-semibold" data-tab="gas">Ideal Gas Law</button>
+        </div>
+
+        <div id="temp-form" class="form-content active">
+            <div class="space-y-6">
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="celsius" class="text-lg w-full sm:w-1/3">Celsius (°C):</label>
+                    <input type="number" id="celsius" placeholder="Enter value" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="fahrenheit" class="text-lg w-full sm:w-1/3">Fahrenheit (°F):</label>
+                    <input type="number" id="fahrenheit" placeholder="Enter value" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="kelvin" class="text-lg w-full sm:w-1/3">Kelvin (K):</label>
+                    <input type="number" id="kelvin" placeholder="Enter value" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <button id="temp-calculate" class="calc-button w-full py-4 bg-fuchsia-600 text-white font-bold text-lg rounded-xl shadow-lg mt-6">Convert Temperature</button>
+            </div>
+        </div>
+
+        <div id="heat-form" class="form-content">
+            <div class="space-y-6">
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="heat-transfer-q" class="text-lg w-full sm:w-1/3">Heat Transfer (Q):</label>
+                    <input type="number" id="heat-transfer-q" placeholder="Enter value (J)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="heat-mass" class="text-lg w-full sm:w-1/3">Mass (m):</label>
+                    <input type="number" id="heat-mass" placeholder="Enter value (kg)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="heat-specific-capacity" class="text-lg w-full sm:w-1/3">Specific Heat (c):</label>
+                    <input type="number" id="heat-specific-capacity" placeholder="Enter value (J/kg·°C)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="heat-delta-temp" class="text-lg w-full sm:w-1/3">Temp Change (ΔT):</label>
+                    <input type="number" id="heat-delta-temp" placeholder="Enter value (°C)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <button id="heat-calculate" class="calc-button w-full py-4 bg-fuchsia-600 text-white font-bold text-lg rounded-xl shadow-lg mt-6">Calculate Heat Transfer</button>
+            </div>
+        </div>
+
+        <div id="gas-form" class="form-content">
+            <div class="space-y-6">
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="gas-pressure" class="text-lg w-full sm:w-1/3">Pressure (P):</label>
+                    <input type="number" id="gas-pressure" placeholder="Enter value (atm)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="gas-volume" class="text-lg w-full sm:w-1/3">Volume (V):</label>
+                    <input type="number" id="gas-volume" placeholder="Enter value (L)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="gas-moles" class="text-lg w-full sm:w-1/3">Moles (n):</label>
+                    <input type="number" id="gas-moles" placeholder="Enter value (mol)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <div class="flex flex-col sm:flex-row items-center justify-between">
+                    <label for="gas-temperature" class="text-lg w-full sm:w-1/3">Temperature (T):</label>
+                    <input type="number" id="gas-temperature" placeholder="Enter value (K)" class="bg-slate-700 p-3 rounded-lg w-full sm:w-1/2 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 mt-2 sm:mt-0">
+                </div>
+                <button id="gas-calculate" class="calc-button w-full py-4 bg-fuchsia-600 text-white font-bold text-lg rounded-xl shadow-lg mt-6">Calculate Gas Law</button>
+            </div>
+        </div>
+
+        <div id="result-display" class="mt-8 text-center text-xl font-bold p-6 bg-slate-900 rounded-xl shadow-inner min-h-[80px]">
+            Result:
+        </div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab-button');
+        const contents = document.querySelectorAll('.form-content');
+        const resultDisplay = document.getElementById('result-display');
+        
+        const R = 0.0821; 
+
+        const updateTab = (tabId) => {
+            tabs.forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            contents.forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabId}-form`).classList.add('active');
+            resultDisplay.textContent = 'Result:';
+        };
+
+        const calculateTemperature = () => {
+            let C = parseFloat(document.getElementById('celsius').value);
+            let F = parseFloat(document.getElementById('fahrenheit').value);
+            let K = parseFloat(document.getElementById('kelvin').value);
+            
+            const count = [C, F, K].filter(v => !isNaN(v)).length;
+            if (count === 0) {
+                resultDisplay.textContent = 'Result: Please enter at least one temperature value.';
+                return;
+            }
+
+            if (!isNaN(C) && isNaN(F) && isNaN(K)) {
+                F = (C * 9/5) + 32;
+                K = C + 273.15;
+            } else if (!isNaN(F) && isNaN(C) && isNaN(K)) {
+                C = (F - 32) * 5/9;
+                K = C + 273.15;
+            } else if (!isNaN(K) && isNaN(C) && isNaN(F)) {
+                C = K - 273.15;
+                F = (C * 9/5) + 32;
+            } else {
+                resultDisplay.textContent = 'Result: Please enter only one value to convert.';
+                return;
+            }
+
+            resultDisplay.innerHTML = `Result:<br>Celsius: ${C.toFixed(2)} °C<br>Fahrenheit: ${F.toFixed(2)} °F<br>Kelvin: ${K.toFixed(2)} K`;
+        };
+
+        const calculateHeatTransfer = () => {
+            const Q = parseFloat(document.getElementById('heat-transfer-q').value);
+            const m = parseFloat(document.getElementById('heat-mass').value);
+            const c = parseFloat(document.getElementById('heat-specific-capacity').value);
+            const deltaT = parseFloat(document.getElementById('heat-delta-temp').value);
+
+            const values = [Q, m, c, deltaT];
+            const unknowns = values.filter(v => isNaN(v)).length;
+
+            if (unknowns !== 1) {
+                resultDisplay.textContent = 'Result: Enter values for exactly three variables to solve for one unknown.';
+                return;
+            }
+
+            let result;
+            if (isNaN(Q)) {
+                result = m * c * deltaT;
+                resultDisplay.textContent = `Result: Heat Transfer (Q) = ${result.toFixed(2)} J`;
+            } else if (isNaN(m)) {
+                result = Q / (c * deltaT);
+                resultDisplay.textContent = `Result: Mass (m) = ${result.toFixed(2)} kg`;
+            } else if (isNaN(c)) {
+                result = Q / (m * deltaT);
+                resultDisplay.textContent = `Result: Specific Heat (c) = ${result.toFixed(2)} J/kg·°C`;
+            } else if (isNaN(deltaT)) {
+                result = Q / (m * c);
+                resultDisplay.textContent = `Result: Temperature Change (ΔT) = ${result.toFixed(2)} °C`;
+            }
+        };
+
+        const calculateIdealGasLaw = () => {
+            const P = parseFloat(document.getElementById('gas-pressure').value);
+            const V = parseFloat(document.getElementById('gas-volume').value);
+            const n = parseFloat(document.getElementById('gas-moles').value);
+            const T = parseFloat(document.getElementById('gas-temperature').value);
+
+            const values = [P, V, n, T];
+            const unknowns = values.filter(v => isNaN(v)).length;
+
+            if (unknowns !== 1) {
+                resultDisplay.textContent = 'Result: Enter values for exactly three variables to solve for one unknown.';
+                return;
+            }
+
+            let result;
+            if (isNaN(P)) {
+                result = (n * R * T) / V;
+                resultDisplay.textContent = `Result: Pressure (P) = ${result.toFixed(2)} atm`;
+            } else if (isNaN(V)) {
+                result = (n * R * T) / P;
+                resultDisplay.textContent = `Result: Volume (V) = ${result.toFixed(2)} L`;
+            } else if (isNaN(n)) {
+                result = (P * V) / (R * T);
+                resultDisplay.textContent = `Result: Moles (n) = ${result.toFixed(2)} mol`;
+            } else if (isNaN(T)) {
+                result = (P * V) / (n * R);
+                resultDisplay.textContent = `Result: Temperature (T) = ${result.toFixed(2)} K`;
+            }
+        };
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.dataset.tab;
+                updateTab(tabId);
+            });
+        });
+
+        document.getElementById('temp-calculate').addEventListener('click', calculateTemperature);
+        document.getElementById('heat-calculate').addEventListener('click', calculateHeatTransfer);
+        document.getElementById('gas-calculate').addEventListener('click', calculateIdealGasLaw);
+        
+        updateTab('temp');
+    </script>
+</body>
+</html>
